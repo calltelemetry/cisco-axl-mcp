@@ -1356,8 +1356,8 @@ __metadata:
   linkType: hard
 
 "cisco-axl@npm:^2.1.0":
-  version: 2.1.2
-  resolution: "cisco-axl@npm:2.1.2"
+  version: 2.1.3
+  resolution: "cisco-axl@npm:2.1.3"
   dependencies:
     "@toon-format/toon": "npm:^2.1.0"
     cli-table3: "npm:^0.6.5"
@@ -1367,7 +1367,7 @@ __metadata:
     update-notifier: "npm:^7.3.1"
   bin:
     cisco-axl: bin/cisco-axl.js
-  checksum: 10c0/be6491f524c8325bfed54dacc3261c85cef4ac215f88eb372fab053597080ca072c9c5b99cd98371557ac4296bf21203ccb285f853a788763b42ac563f6c9869
+  checksum: 10c0/12a0f41993428001324608ab442ebfcb29241057df92033748fbdd0b7ceb2c72f04f783b6dfd7850fbd4048d030e448fadb16cc45bd0c10561626bea691bcaf2
   languageName: node
   linkType: hard
 

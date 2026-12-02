@@ -1,4 +1,4 @@
-# workflow-edit-guard (REL-1119) — required status check.
+# workflow-edit-guard (REL-1119) — path-scoped workflow guard (ADR 1770).
 #
 # Blocks PRs produced by coding automation (Google Jules / "Bolt") from
 # changing .github/workflows/** or .github/actions/**. Logic and fixtures live
@@ -25,6 +25,9 @@ name: workflow-edit-guard
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, edited, ready_for_review]
+    paths:
+      - '.github/workflows/**'
+      - '.github/actions/**'
 
 permissions:
   contents: read

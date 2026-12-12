@@ -503,6 +503,28 @@ describe('published package distribution', () => {
     }
   });
 
+  // dotenv 17 wrote its "injected env" line to stdout, which corrupts the stdio protocol.
+  it('keeps MCP stdout protocol-only when dotenv logging is turned on', async () => {
+    const cwd = await mkdtemp(join(tempRoot, 'dotenv-logging-'));
+    await writeFile(join(cwd, '.env'), 'AXL_MCP_ENABLE_SQL=true\n');
+    const mcp = join(
+      dirname(dirname(artifacts.installed.root)),
+      '.bin',
+      executableName('cisco-axl-mcp')
+    );
+
+    try {
+      const listed = await listMcpTools(mcp, cwd, {
+        ...commandEnvironment(),
+        DOTENV_CONFIG_QUIET: 'false',
+      });
+      expect(listed.stderr).toContain('injected env');
+      expect(listed.stdout.trim().split('\n')).toHaveLength(2);
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
   it('loads installed CLI version selection from .env while CLI metadata ignores it', async () => {
     const cwd = await mkdtemp(join(tempRoot, 'dotenv-cli-'));
     await writeFile(join(cwd, '.env'), 'CUCM_VERSION=15.0\n');

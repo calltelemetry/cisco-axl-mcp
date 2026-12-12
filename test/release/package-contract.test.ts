@@ -72,12 +72,8 @@ describe('public npm release contract', () => {
     const publishJob = publishStart < 0 ? '' : release.slice(publishStart);
 
     expect(read('.github/workflows/publish.yml')).toBe('');
-    expect(release).toContain(
-      'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1'
-    );
-    expect(release).toContain(
-      'googleapis/release-please-action@8b8fd2cc23b2e18957157a9d923d75aa0c6f6ad5'
-    );
+    expect(release).toContain('actions/create-github-app-token@');
+    expect(release).toContain('googleapis/release-please-action@');
     expect(release).toContain('RELEASE_APP_ID');
     expect(release).toContain('RELEASE_APP_PRIVATE_KEY');
     expect(release).toContain('app-id: ${{ vars.RELEASE_APP_ID }}');
@@ -208,14 +204,44 @@ describe('public npm release contract', () => {
     }
   });
 
+  // CI skips `yarn validate` for a workflow-only PR, so a test naming one exact SHA goes red on
+  // main only after a Dependabot action bump has merged. Require an immutable pin instead.
+  it('pins every third-party action to a full commit SHA', () => {
+    for (const name of ['ci.yml', 'release.yml', 'scheduled-audit.yml']) {
+      const uses = read(`.github/workflows/${name}`).match(/uses:\s*\S+/g) ?? [];
+      expect(uses.length, name).toBeGreaterThan(0);
+      for (const use of uses) expect(use, name).toMatch(/^uses:\s*(?:\.\/\S+|\S+@[0-9a-f]{40})$/);
+    }
+  });
+
+  it('locks transitive packages at or above their patched versions', () => {
+    const floors: Record<string, [number, number, number]> = {
+      'cross-spawn': [7, 1, 1],
+      minimatch: [11, 0, 8],
+      tar: [8, 0, 2],
+    };
+    const locked = [
+      ...read('yarn.lock').matchAll(/resolution: "([^"@]+)@npm:(\d+)\.(\d+)\.(\d+)"/g),
+    ];
+    for (const [name, floor] of Object.entries(floors)) {
+      const versions = locked.filter(match => match[1] === name);
+      expect(versions.length, name).toBeGreaterThan(0);
+      for (const match of versions) {
+        const [major = 0, minor = 0, patch = 0] = match.slice(2, 5).map(Number);
+        const difference = major - floor[0] || minor - floor[1] || patch - floor[2];
+        expect(difference, `${name}@${major}.${minor}.${patch}`).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
   it('runs a non-mutating dependency audit every week', () => {
     const audit = read('.github/workflows/scheduled-audit.yml');
 
     expect(audit).toContain('schedule:');
     expect(audit).toContain('cron:');
     expect(audit).toContain('workflow_dispatch:');
-    expect(audit).toContain('actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1');
-    expect(audit).toContain('actions/setup-node@820762786026740c76f36085b0efc47a31fe5020');
+    expect(audit).toContain('actions/checkout@');
+    expect(audit).toContain('actions/setup-node@');
     expect(audit).toContain('yarn install --immutable');
     expect(audit).toContain('yarn npm audit --all --recursive');
     expect(audit).not.toMatch(/gh\s+pr\s+create|create-pull-request|git\s+push/i);

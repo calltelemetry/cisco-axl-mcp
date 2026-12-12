@@ -1,4 +1,4 @@
-# workflow-edit-guard (REL-1119) — required status check.
+# workflow-edit-guard (REL-1119) — path-scoped workflow guard (ADR 1770).
 #
 # Blocks PRs produced by coding automation (Google Jules / "Bolt") from
 # changing .github/workflows/** or .github/actions/**. Logic and fixtures live
@@ -25,7 +25,9 @@ name: workflow-edit-guard
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, edited, ready_for_review]
-  merge_group:
+    paths:
+      - '.github/workflows/**'
+      - '.github/actions/**'
 
 permissions:
   contents: read
@@ -33,7 +35,7 @@ permissions:
 
 concurrency:
   group: workflow-edit-guard-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'merge_group' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
 
 jobs:
   workflow-edit-guard:
@@ -41,13 +43,9 @@ jobs:
     runs-on: blacksmith-2vcpu-ubuntu-2404-arm
     timeout-minutes: 5
     steps:
-      - name: Merge queue pass-through
-        if: github.event_name == 'merge_group'
-        run: echo "workflow-edit-guard evaluated at PR time; merge_group pass-through."
-
       - name: Checkout trusted guard (workflow's own commit, never the PR head)
         if: github.event_name == 'pull_request_target'
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false

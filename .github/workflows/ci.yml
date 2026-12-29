@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: boat-small
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       NODE_OPTIONS: "--max-old-space-size=4096"
@@ -211,7 +211,7 @@ jobs:
               print(f"YAML OK: {path}")
           PY
           if command -v actionlint >/dev/null 2>&1; then
-            actionlint -ignore 'label "boat-small" is unknown'
+            actionlint
           fi
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

@@ -40,7 +40,7 @@ concurrency:
 jobs:
   workflow-edit-guard:
     name: workflow-edit-guard
-    runs-on: blacksmith-2vcpu-ubuntu-2404-arm
+    runs-on: boat-small
     timeout-minutes: 5
     steps:
       - name: Checkout trusted guard (workflow's own commit, never the PR head)
